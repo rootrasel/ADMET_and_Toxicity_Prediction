@@ -15,21 +15,18 @@ An end-to-end computational drug discovery and cheminformatics framework benchma
 ## Table of Contents
 
 - [Overview](#overview)
-- [Key Features & Scientific Rigor](#key-features--scientific-rigor)
-- [Pipeline Architecture](#pipeline-architecture)
 - [Repository Structure & Notebook Suite](#repository-structure--notebook-suite)
 - [Benchmark Datasets & Tasks](#benchmark-datasets--tasks)
 - [Model Families & Representations](#model-families--representations)
-  - [1. Classical Machine Learning (2D Descriptors & Fingerprints)](#1-classical-machine-learning-2d-descriptors--fingerprints)
-  - [2. Graph Neural Networks (Molecular Topology)](#2-graph-neural-networks-molecular-topology)
-  - [3. SMILES Transformers (Sequence Self-Attention)](#3-smiles-transformers-sequence-self-attention)
+  - [Classical Machine Learning (2D Descriptors & Fingerprints)](#classical-machine-learning-2d-descriptors--fingerprints)
+  - [Graph Neural Networks (Molecular Topology)](#graph-neural-networks-molecular-topology)
+  - [SMILES Transformers (Sequence Self-Attention)](#smiles-transformers-sequence-self-attention)
 - [Evaluation Protocols & Best Practices](#evaluation-protocols--best-practices)
   - [Bemis–Murcko Scaffold Splitting](#bemismurcko-scaffold-splitting)
   - [Masked Multi-Task Objectives](#masked-multi-task-objectives)
   - [Applicability Domain & Uncertainty Quantification](#applicability-domain--uncertainty-quantification)
   - [Validation-Calibrated Threshold Optimization](#validation-calibrated-threshold-optimization)
 - [Installation & Environment Setup](#installation--environment-setup)
-- [Quickstart: Running Inference](#quickstart-running-inference)
 - [Scientific Notes & Research Cautions](#scientific-notes--research-cautions)
 - [Citation & License](#citation--license)
 
@@ -45,22 +42,9 @@ This repository provides reproducible, publication-grade implementations compari
 2. **Graph Neural Networks (GNNs)**: Molecular graph message-passing networks operating directly on molecular topology, including **GCN**, **GAT**, **GraphSAGE**, and **GIN** architectures with rich atom-level and edge-level chemico-physical encodings.
 3. **SMILES Sequence Transformers**: Character-level self-attention Transformer encoders mapping raw SMILES syntax directly to molecular property and toxicity endpoints.
 
-All workflows enforce rigorous **Bemis–Murcko scaffold splitting**, **applicability domain assessment**, **uncertainty quantification (UQ)**, and **missing-label masking** for sparse multi-task high-throughput screening data.
+All workflows enforce **Bemis–Murcko scaffold splitting**, **applicability domain assessment**, **uncertainty quantification (UQ)**, and **missing-label masking** for sparse multi-task high-throughput screening data.
 
 ---
-
-## Key Features & Scientific Rigor
-
-- **Multi-Modal Molecular Featurization**: Parallel extraction of 1D textual sequences (canonical SMILES tokens), 2D topological molecular graphs (atom features, valence, formal charges, hybridization, aromaticity), and circular fingerprints (Morgan radius 2, 2048 bits).
-- **Comprehensive GNN Comparison**: Side-by-side benchmarking of Kipf & Welling GCN, Veličković et al. GAT (multi-head attention), Hamilton et al. GraphSAGE (neighborhood aggregation), and Xu et al. GIN (maximal expressiveness under the 1-WL isomorphism test) on toxicological endpoints.
-- **Sparse Multi-Task Handling**: Custom loss functions supporting partially observed assay matrices (e.g., Tox21, ToxCast, ClinTox) using dynamic binary masking without artificial zero-imputation.
-- **Out-of-Distribution (OOD) & Scaffold Generalization**: Strict Bemis–Murcko scaffold partitioning guarantees that model performance reflects true lead-optimization generalization rather than trivial memorization of close chemical analogs.
-- **Applicability Domain (AD) & Uncertainty Quantification**: Tanimoto similarity distance profiling against training manifolds, combined with ensemble variance to flag out-of-domain query molecules.
-- **Calibrated Decision Thresholding**: Optimization of classification thresholds on validation splits using Youden's $J$-statistic and precision-recall trade-offs to address extreme class imbalance common in toxicity datasets.
-
----
-
-
 
 ## Repository Structure & Notebook Suite
 
@@ -80,17 +64,17 @@ All workflows enforce rigorous **Bemis–Murcko scaffold splitting**, **applicab
 
 ## Benchmark Datasets & Tasks
 
-### 1. Absorption & Permeability
+### Absorption & Permeability
 - **Caco-2 Permeability (`caco2_wang`)**: Measures apparent permeability coefficient ($P_{\text{app}}$ in $\text{cm/s}$) across human intestinal epithelial monolayers. Essential surrogate for oral drug bioavailability. Evaluated using Therapeutics Data Commons (TDC) benchmarks with scaffold splits.
 
-### 2. Distribution & CNS Penetration
+### Distribution & CNS Penetration
 - **Blood-Brain Barrier Penetration (BBBP)**: Derived from Martins et al. (MoleculeNet). Distinguishes small molecules that cross the blood-brain barrier ($\text{BBBP} = 1$) from non-penetrating compounds ($\text{BBBP} = 0$). Essential for central nervous system (CNS) candidates and peripheral targets avoiding neurotoxicity.
 
-### 3. Metabolism & Target Bioactivity
+### Metabolism & Target Bioactivity
 - **BACE-1 ($\beta$-Secretase 1)**: Macromolecular aspartic protease target involved in cleavage of amyloid precursor protein (APP) in Alzheimer's Disease pathology. Quantitative and qualitative binding affinity/inhibition benchmark.
 - **ChEMBL Bioactivity Curation**: Standardized bioactivity pipelines converting half-maximal inhibitory concentrations ($\text{IC}_{50}$, $\text{EC}_{50}$, $K_i$) into $\text{pChEMBL} = -\log_{10}(\text{M})$ scales with explicit duplicate resolution and stereochemistry auditing.
 
-### 4. Toxicity & Clinical Safety
+### Toxicity & Clinical Safety
 - **ClinTox**: Dual clinical endpoints tracking compounds approved by the FDA versus compounds that failed clinical trials due to safety and toxicity liabilities. Features extreme class imbalance.
 - **Tox21 (Toxicology in the 21st Century)**: 12 in vitro high-throughput assays evaluating two major toxicity pathways across ~8,000 environmental and medicinal compounds:
   - **Nuclear Receptor (NR) Signaling**: `NR-AR`, `NR-AR-LBD`, `NR-AhR`, `NR-Aromatase`, `NR-ER`, `NR-ER-LBD`, `NR-PPAR-gamma`.
@@ -101,7 +85,7 @@ All workflows enforce rigorous **Bemis–Murcko scaffold splitting**, **applicab
 
 ## Model Families & Representations
 
-### 1. Classical Machine Learning (2D Descriptors & Fingerprints)
+### Classical Machine Learning (2D Descriptors & Fingerprints)
 
 ```
 SMILES ──> RDKit ──> 2048-bit Morgan Fingerprints (r=2, ECFP4)
@@ -119,7 +103,7 @@ SMILES ──> RDKit ──> 2048-bit Morgan Fingerprints (r=2, ECFP4)
 - **Physicochemical Descriptors**: RDKit 2D descriptor suite including Molecular Weight, Wildman-Crippen $\text{MolLogP}$, Topological Polar Surface Area ($\text{TPSA}$), Hydrogen Bond Donors ($\text{HBD}$), Hydrogen Bond Acceptors ($\text{HBA}$), Rotatable Bond Count, and Fraction $sp^3$ carbons ($\text{Fsp3}$).
 - **Ensemble Estimators**: Tuned with balanced subsample weighting to handle severe positive-to-negative label skew.
 
-### 2. Graph Neural Networks (Molecular Topology)
+### Graph Neural Networks (Molecular Topology)
 
 Molecules are formalized as undirected graphs $\mathcal{G} = (\mathcal{V}, \mathcal{E})$, where atoms represent nodes $v_i \in \mathcal{V}$ and bonds represent edges $e_{ij} \in \mathcal{E}$.
 
@@ -140,7 +124,7 @@ Molecules are formalized as undirected graphs $\mathcal{G} = (\mathcal{V}, \math
     $$h_i^{(l+1)} = \text{MLP}^{(l)} \left( (1 + \epsilon^{(l)}) h_i^{(l)} + \sum_{j \in \mathcal{N}(i)} h_j^{(l)} \right)$$
 - **Readout Pooling**: Global mean and global maximum pooling across all atom embeddings in the molecule, concatenated before dense classification/regression projection heads.
 
-### 3. SMILES Transformers (Sequence Self-Attention)
+### SMILES Transformers (Sequence Self-Attention)
 
 ```
 SMILES: "C C ( = O ) O c 1 c c c c c 1 C ( = O ) O"
@@ -206,7 +190,7 @@ Default classification thresholds of $\tau = 0.5$ fail under skewed toxicologica
 
 ## Installation & Environment Setup
 
-### 1. Prerequisites
+### Prerequisites
 
 We recommend using **Conda** or **Mamba** to ensure clean binary dependencies for RDKit and PyTorch Geometric.
 
@@ -220,7 +204,7 @@ conda create -n admet_env python=3.10 -y
 conda activate admet_env
 ```
 
-### 2. Core Dependencies
+### Core Dependencies
 
 ```bash
 # Install PyTorch (adjust CUDA build to match your hardware)
@@ -239,48 +223,9 @@ pip install PyTDC deepchem
 pip install xgboost lightgbm
 ```
 
-### 3. Google Colab Support
+### Google Colab Support
 
 Each notebook includes standalone installation cells configured for instant execution in Google Colab (with GPU acceleration enabled under `Runtime` $\rightarrow$ `Change runtime type` $\rightarrow$ `T4 GPU`).
-
----
-
-## Quickstart: Running Inference
-
-The following snippet demonstrates how to featurize a candidate molecule, compute its Morgan fingerprint and RDKit descriptors, and evaluate its applicability domain:
-
-```python
-import numpy as np
-from rdkit import Chem, DataStructs
-from rdkit.Chem import Descriptors, Crippen, Lipinski, rdFingerprintGenerator
-
-# Target molecule (e.g., Aspirin)
-smiles = "CC(=O)Oc1ccccc1C(=O)O"
-mol = Chem.MolFromSmiles(smiles)
-
-if mol is not None:
-    # 1. 2048-bit Morgan Fingerprint (ECFP4)
-    mfp_gen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
-    fp = mfp_gen.GetFingerprint(mol)
-    fp_array = np.zeros((2048,), dtype=np.float32)
-    DataStructs.ConvertToNumpyArray(fp, fp_array)
-    
-    # 2. Key Physicochemical Descriptors
-    physchem = {
-        "MolWt": Descriptors.MolWt(mol),
-        "LogP": Crippen.MolLogP(mol),
-        "TPSA": Descriptors.TPSA(mol),
-        "HBD": Lipinski.NumHDonors(mol),
-        "HBA": Lipinski.NumHAcceptors(mol),
-        "RotatableBonds": Lipinski.NumRotatableBonds(mol)
-    }
-    
-    print(f"SMILES          : {smiles}")
-    print(f"Active Bits     : {int(fp_array.sum())}/2048")
-    print(f"Molecular Weight: {physchem['MolWt']:.2f} g/mol")
-    print(f"Calculated LogP : {physchem['LogP']:.2f}")
-    print(f"TPSA            : {physchem['TPSA']:.2f} Å²")
-```
 
 ---
 
